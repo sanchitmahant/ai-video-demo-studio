@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Video Demo &amp; Narration Studio — NLE Timeline Builder</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23a855f7'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='700' fill='%23fff'%3EVD%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
@@ -238,7 +239,8 @@
       document.getElementById('vTrack').innerHTML = scenes.map((s, i) => `<div class="clip c-v">0${i+1} · ${s.badge || s.title}</div>`).join('');
       document.getElementById('sTrack').innerHTML = scenes.map((s, i) => `<div class="clip c-s">ASS Words · ${String(s.spoken_narration || '').split(/\s+/).length}w</div>`).join('');
       if (resData?.resolution) {
-        document.getElementById('tlMeta').textContent = `${resData.resolution} · ${resData.scene_count} scene(s) · ~${resData.estimated_duration_seconds}s`;
+        const dur = resData.estimated_duration_s ?? resData.estimated_duration_seconds ?? 0;
+        document.getElementById('tlMeta').textContent = `${resData.resolution} · ${resData.scene_count} scene(s) · ~${dur}s`;
       }
     }
 
