@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Video Demo &amp; Narration Studio</title>
+  <style>
+    :root { --bg:#08090a; --panel:#111315; --border:rgba(255,255,255,0.12); --text:#f4f4f5; --muted:#a1a1aa; --ok:#34d399; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:26px 18px 60px; }
+    .wrap { max-width:1000px; margin:0 auto; }
+    .eyebrow { font-family:var(--mono); font-size:0.75rem; color:var(--ok); }
+    h1 { font-size:clamp(1.5rem,3vw,2.1rem); margin:8px 0; }
+    p.sub { color:var(--muted); max-width:72ch; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    label { display:block; font-family:var(--mono); font-size:0.75rem; color:var(--muted); margin-bottom:6px; }
+    textarea { width:100%; min-height:170px; background:#090a0b; border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px; font-family:var(--mono); font-size:0.76rem; }
+    button { margin-top:12px; background:#f4f4f5; color:#09090b; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
+    pre { margin:0; background:#090a0b; border:1px solid var(--border); border-radius:8px; padding:12px; font-family:var(--mono); font-size:0.76rem; white-space:pre-wrap; overflow:auto; max-height:360px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">EDGE-TTS WORDBOUNDARY + ASS KARAOKE + FFMPEG H.264/AAC PIPELINE</div>
+    <h1>AI Video Demo &amp; Narration Studio</h1>
+    <p class="sub">Validates Pydantic video storyboards, pairs Microsoft Edge Neural voices (`en-GB-RyanNeural`) with millisecond WordBoundary ASS subtitles, composites live Playwright app screenshots, and verifies H.264/AAC streams via FFprobe.</p>
+    <div class="grid">
+      <div class="card">
+        <label for="sbJson">Video Storyboard JSON</label>
+        <textarea id="sbJson">{
+  "slug": "hybrid_rag_demo",
+  "project_name": "Hybrid RAG Studio",
+  "aspect": "16:9",
+  "scenes": [
+    {
+      "badge": "RETRIEVAL & EVALS",
+      "title": "BM25 + 3-Gram Cosine Fusion (RRF k=60)",
+      "points": ["Pydantic v2 Contracts", "Abstains below confidence floor"],
+      "spoken_narration": "Hybrid RAG combines exact keyword BM25 matching with character trigram cosine scoring via Reciprocal Rank Fusion."
+    }
+  ]
+}</textarea>
+        <button id="valBtn" type="button">Validate Storyboard &amp; Compute Timing</button>
+      </div>
+      <div class="card">
+        <label>FFmpeg Build Specification</label>
+        <pre id="valOut">Click Validate to verify scene contracts and estimated runtime.</pre>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.getElementById('valBtn').addEventListener('click', async () => {
+      const out = document.getElementById('valOut');
+      try {
+        const body = JSON.parse(document.getElementById('sbJson').value);
+        const res = await fetch('/v1/storyboard/validate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+        out.textContent = JSON.stringify(await res.json(), null, 2);
+      } catch (e) {
+        out.textContent = String(e);
+      }
+    });
+  </script>
+</body>
+</html>
