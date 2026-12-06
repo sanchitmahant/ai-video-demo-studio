@@ -3,32 +3,194 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Video Demo &amp; Narration Studio</title>
+  <title>AI Video Demo &amp; Narration Studio — NLE Timeline Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#08090a; --panel:#111315; --border:rgba(255,255,255,0.12); --text:#f4f4f5; --muted:#a1a1aa; --ok:#34d399; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:26px 18px 60px; }
-    .wrap { max-width:1000px; margin:0 auto; }
-    .eyebrow { font-family:var(--mono); font-size:0.75rem; color:var(--ok); }
-    h1 { font-size:clamp(1.5rem,3vw,2.1rem); margin:8px 0; }
-    p.sub { color:var(--muted); max-width:72ch; margin-bottom:20px; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    label { display:block; font-family:var(--mono); font-size:0.75rem; color:var(--muted); margin-bottom:6px; }
-    textarea { width:100%; min-height:170px; background:#090a0b; border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px; font-family:var(--mono); font-size:0.76rem; }
-    button { margin-top:12px; background:#f4f4f5; color:#09090b; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
-    pre { margin:0; background:#090a0b; border:1px solid var(--border); border-radius:8px; padding:12px; font-family:var(--mono); font-size:0.76rem; white-space:pre-wrap; overflow:auto; max-height:360px; }
+    :root {
+      --bg: #0c0a14;
+      --deck: #141122;
+      --well: #09070f;
+      --line: rgba(192, 132, 252, 0.22);
+      --ink: #faf5ff;
+      --muted: #a78bfa;
+      --sub: #a1a1aa;
+      --violet: #a855f7;
+      --fuchsia: #ec4899;
+      --cyan: #22d3ee;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, rgba(168,85,247,0.14), transparent 45%), var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .nle-top {
+      background: rgba(12, 10, 20, 0.94);
+      border-bottom: 1px solid var(--line);
+    }
+    .nle-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.06rem; display: flex; align-items: center; gap: 10px; }
+    .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fuchsia); box-shadow: 0 0 10px var(--fuchsia); }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(168, 85, 247, 0.12);
+      color: #e9d5ff;
+      text-decoration: none;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 26px 20px 64px; }
+    h1 { font-family: 'Syne', sans-serif; font-size: clamp(1.7rem, 3.2vw, 2.35rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .lead { color: var(--sub); max-width: 68ch; margin: 0 0 20px; font-size: 0.95rem; }
+    .timeline-bar {
+      background: var(--deck);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    .tracks { display: grid; gap: 8px; margin-top: 10px; }
+    .track { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; }
+    @media (max-width: 620px) { .track { grid-template-columns: 1fr; } }
+    .track-lbl { font-family: var(--mono); font-size: 0.7rem; color: var(--sub); }
+    .clip-row { display: flex; gap: 6px; overflow-x: auto; }
+    .clip {
+      flex: 1;
+      min-width: 120px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-v { background: rgba(168,85,247,0.22); border-color: rgba(168,85,247,0.45); }
+    .c-a { background: rgba(34,211,238,0.16); border-color: rgba(34,211,238,0.4); color: #cffafe; }
+    .c-s { background: rgba(236,72,153,0.18); border-color: rgba(236,72,153,0.45); color: #fbcfe8; }
+    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--deck); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-family: 'Syne', sans-serif; font-size: 1rem; }
+    .monitor {
+      background: #050408;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .karaoke { font-family: var(--mono); font-size: 0.85rem; color: #f5d0fe; background: rgba(168,85,247,0.18); border-left: 3px solid var(--fuchsia); padding: 7px 10px; border-radius: 4px; margin-top: 12px; }
+    textarea {
+      width: 100%;
+      min-height: 215px;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      padding: 11px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      resize: vertical;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-grad {
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--well);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    pre {
+      margin: 0;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 390px;
+      color: #e9d5ff;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="eyebrow">EDGE-TTS WORDBOUNDARY + ASS KARAOKE + FFMPEG H.264/AAC PIPELINE</div>
-    <h1>AI Video Demo &amp; Narration Studio</h1>
-    <p class="sub">Validates Pydantic video storyboards, pairs Microsoft Edge Neural voices (`en-GB-RyanNeural`) with millisecond WordBoundary ASS subtitles, composites live Playwright app screenshots, and verifies H.264/AAC streams via FFprobe.</p>
+  <header class="nle-top">
+    <div class="nle-inner">
+      <div class="brand">
+        <span class="rec-dot"></span>
+        <span>AI Video Demo &amp; Narration Studio</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span class="tag">EDGE-TTS WORDBOUNDARY + ASS + FFMPEG H.264</span>
+        <a class="tag" href="https://github.com/sanchitmahant/ai-video-demo-studio" target="_blank" rel="noopener noreferrer">GitHub Source &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Programmatic Storyboard Compiler &amp; Karaoke NLE Pipeline</h1>
+    <p class="lead">
+      Compiles strict Pydantic v2 video storyboards, synthesizes neural speech (<code>en-GB-RyanNeural</code>) with millisecond WordBoundary ASS karaoke tracks, mixes stereo ambient pads, and verifies H.264/AAC container geometry via FFprobe.
+    </p>
+
+    <div class="timeline-bar">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="mono" style="font-family:var(--mono);font-size:0.75rem;color:#f0abfc;">TIMELINE TRACKS &middot; 1280x720 H.264 + AAC 44.1 KHZ</span>
+        <span class="mono" id="tlMeta" style="font-family:var(--mono);font-size:0.74rem;color:var(--sub);">Ready</span>
+      </div>
+      <div class="tracks">
+        <div class="track"><span class="track-lbl">V1 VIDEO</span><div class="clip-row" id="vTrack"><div class="clip c-v">Scene 01 · Hybrid RAG (BM25+RRF)</div></div></div>
+        <div class="track"><span class="track-lbl">S1 KARAOKE</span><div class="clip-row" id="sTrack"><div class="clip c-s">WordBoundary ASS Highlight Sync</div></div></div>
+        <div class="track"><span class="track-lbl">A1 AUDIO</span><div class="clip-row"><div class="clip c-a">en-GB-RyanNeural + Ambient Stereo Pad (-18 LUFS)</div></div></div>
+      </div>
+    </div>
+
     <div class="grid">
       <div class="card">
-        <label for="sbJson">Video Storyboard JSON</label>
+        <div class="card-head">
+          <h2 class="card-title">Storyboard Contract Editor</h2>
+          <span class="tag">POST /v1/storyboard/validate</span>
+        </div>
+        <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
+          <button type="button" class="btn-ghost" id="presetMulti">2-Scene Walkthrough</button>
+          <button type="button" class="btn-ghost" id="presetShorts">9:16 Vertical Shorts</button>
+        </div>
         <textarea id="sbJson">{
   "slug": "hybrid_rag_demo",
   "project_name": "Hybrid RAG Studio",
@@ -42,25 +204,87 @@
     }
   ]
 }</textarea>
-        <button id="valBtn" type="button">Validate Storyboard &amp; Compute Timing</button>
+        <div class="btn-row">
+          <button id="valBtn" class="btn-grad" type="button">Compile Timeline &amp; FFmpeg Spec</button>
+        </div>
       </div>
+
       <div class="card">
-        <label>FFmpeg Build Specification</label>
-        <pre id="valOut">Click Validate to verify scene contracts and estimated runtime.</pre>
+        <div class="card-head">
+          <h2 class="card-title">Stage Preview &amp; FFmpeg Verification</h2>
+        </div>
+        <div class="monitor">
+          <div>
+            <div class="tag" id="monBadge" style="display:inline-block;margin-bottom:8px;">RETRIEVAL &amp; EVALS</div>
+            <div style="font-family:'Syne',sans-serif;font-size:1.12rem;font-weight:700;" id="monTitle">BM25 + 3-Gram Cosine Fusion (RRF k=60)</div>
+          </div>
+          <div class="karaoke" id="monSub">&ldquo;Hybrid RAG combines exact keyword BM25 matching...&rdquo;</div>
+        </div>
+        <pre id="valOut">Validating storyboard contract...</pre>
       </div>
     </div>
-  </div>
+  </main>
+
   <script>
-    document.getElementById('valBtn').addEventListener('click', async () => {
-      const out = document.getElementById('valOut');
-      try {
-        const body = JSON.parse(document.getElementById('sbJson').value);
-        const res = await fetch('/v1/storyboard/validate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
-        out.textContent = JSON.stringify(await res.json(), null, 2);
-      } catch (e) {
-        out.textContent = String(e);
+    const sbEl = document.getElementById('sbJson');
+    const outEl = document.getElementById('valOut');
+
+    function syncVisual(sb, resData) {
+      const scenes = sb.scenes || [];
+      const s0 = scenes[0] || {};
+      document.getElementById('monBadge').textContent = s0.badge || 'SCENE 01';
+      document.getElementById('monTitle').textContent = s0.title || sb.project_name || 'Untitled';
+      document.getElementById('monSub').textContent = s0.spoken_narration ? `"${s0.spoken_narration}"` : 'Ready';
+      document.getElementById('vTrack').innerHTML = scenes.map((s, i) => `<div class="clip c-v">0${i+1} · ${s.badge || s.title}</div>`).join('');
+      document.getElementById('sTrack').innerHTML = scenes.map((s, i) => `<div class="clip c-s">ASS Words · ${String(s.spoken_narration || '').split(/\s+/).length}w</div>`).join('');
+      if (resData?.resolution) {
+        document.getElementById('tlMeta').textContent = `${resData.resolution} · ${resData.scene_count} scene(s) · ~${resData.estimated_duration_seconds}s`;
       }
+    }
+
+    async function validateBoard() {
+      try {
+        const body = JSON.parse(sbEl.value);
+        const res = await fetch('/v1/storyboard/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        syncVisual(body, data);
+        outEl.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        outEl.textContent = String(e);
+      }
+    }
+
+    document.getElementById('presetMulti').addEventListener('click', () => {
+      sbEl.value = JSON.stringify({
+        slug: "uk_sponsor_mcp_demo",
+        project_name: "UK Sponsor SQLite + FastMCP",
+        aspect: "16:9",
+        scenes: [
+          { badge: "GOV.UK REGISTER", title: "126,718 Licensed UK Employers Indexed in SQLite", points: ["Legal suffix normalizer", "Deterministic MCP JSON"], spoken_narration: "UK Sponsor MCP normalizes company suffixes and queries the full Home Office register deterministically." },
+          { badge: "FAIL-CLOSED COPILOT", title: "Shadow-DOM Form Mapping + Turnstile Safety Gate", points: ["No guessing sensitive PII", "Direct Ashby & Greenhouse"], spoken_narration: "Matched employers flow directly into the ATS copilot while National Insurance fields pause cleanly for human entry." }
+        ]
+      }, null, 2);
+      validateBoard();
     });
+
+    document.getElementById('presetShorts').addEventListener('click', () => {
+      sbEl.value = JSON.stringify({
+        slug: "voice_vad_short",
+        project_name: "Voice VAD Telephony DSP",
+        aspect: "9:16",
+        scenes: [
+          { badge: "8 KHZ TELEPHONY", title: "G.711 mu-law -> PCM16 + ZCR Voice Gating", points: ["Zero-crossing noise reject", "Twilio HMAC-SHA1 guard"], spoken_narration: "Telephony audio frames decode into PCM16 in sub-millisecond time while filtering out broadband static." }
+        ]
+      }, null, 2);
+      validateBoard();
+    });
+
+    document.getElementById('valBtn').addEventListener('click', validateBoard);
+    validateBoard();
   </script>
 </body>
 </html>
